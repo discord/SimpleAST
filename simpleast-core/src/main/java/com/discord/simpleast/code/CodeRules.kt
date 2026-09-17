@@ -237,7 +237,9 @@ object CodeRules {
     )
 
     val diffRules = listOf<Rule<R, Node<R>, S>>(
-    	  Pattern.compile("""^(?:Index: .*|index.*|={3,}.*|[-+]{3}.*|\*{3} .*|diff --git.*|\*{15}$)""")
+        Pattern.compile("""^(@@ +-\d+(?:,\d+)? +\+\d+(?:,\d+)? +@@|\*{3} +\d+,\d+ +\*{4}$|-{3} +\d+,\d+ +-{4}$)""")
+            .toLineStartMatchGroupRule(stylesProvider = codeStyleProviders.genericsStyleProvider),
+        Pattern.compile("""^(?:Index: .*|index.*|={3,}.*|[-+]{3}.*|\*{3} .*|diff --git.*|\*{15}$)""")
             .toLineStartMatchGroupRule(stylesProvider = codeStyleProviders.commentStyleProvider),
         Pattern.compile("""^-.*""")
             .toLineStartMatchGroupRule(stylesProvider = codeStyleProviders.deletionStyleProvider),
