@@ -5,6 +5,7 @@ import android.graphics.Typeface
 import android.text.style.BulletSpan
 import android.text.style.StrikethroughSpan
 import android.text.style.StyleSpan
+import com.discord.simpleast.asContentText
 import com.discord.simpleast.core.node.Node
 import com.discord.simpleast.core.node.StyleNode
 import com.discord.simpleast.core.node.TextNode
@@ -98,6 +99,22 @@ class MarkdownRulesTest {
     Assert.assertEquals(2, listItemNodes.size)
     listItemNodes[0].assertItemText("item 1")
     listItemNodes[1].assertItemText("item 2")
+  }
+
+  @Test
+  fun listItemEmptyKeepsRemainingSource() {
+    val ast = parser.parse("List of stuff\n* item 1\n* \n* item 3\nEnd", Unit)
+
+    Assert.assertEquals("List of stuff\nitem 1\n\nitem 3\nEnd", ast.contentText())
+    Assert.assertEquals(3, ast.count { it is MarkdownListItemNode<*> })
+  }
+
+  @Test
+  fun headerEmptyKeepsRemainingSource() {
+    val ast = parser.parse("# \nsome content\n## Header 2", Unit)
+
+    Assert.assertEquals("\nsome content\nHeader 2", ast.contentText())
+    Assert.assertEquals(2, ast.count { it is StyleNode<*, *> })
   }
 
   @Test
@@ -268,6 +285,7 @@ class MarkdownRulesTest {
     Assert.assertEquals(". Header", (remainingWords as TextNode).content)
   }
 
+  private fun List<Node<*>>.contentText() = joinToString("") { it.asContentText().orEmpty() }
 
   private fun Node<*>.assertItemText(expectedText: String) {
     val textNode = getChildren()?.first() as? TextNode
