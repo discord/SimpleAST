@@ -52,7 +52,9 @@ open class Parser<R, T : Node<R>, S> @JvmOverloads constructor(private val enabl
       val builder = remainingParses.pop()
 
       if (builder.startIndex >= builder.endIndex) {
-        break
+        // This subtree is empty (e.g. a list item without any text), but there may still be source
+        // left to parse in the remaining specs.
+        continue
       }
 
       val inspectionSource = source.subSequence(builder.startIndex, builder.endIndex)
